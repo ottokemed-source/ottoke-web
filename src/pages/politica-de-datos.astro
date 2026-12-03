@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import { site, whatsapp } from '../data/site.js';
+
+// Política de tratamiento de datos personales, Ley 1581 de 2012 and Decreto 1377 de 2013
+// (Decreto 1074 de 2015, cap. 25). What it lists follows the Codex research in
+// Ottoke\00_DLA_MAKSA\25-FORMULARIO-INTERESADOS-RESEARCH.md, section 8. Not legal advice:
+// the clients answer for it (Maks, 2026-10-05).
+const contact = site.email ? `al correo ${site.email} o al WhatsApp ${site.phoneDisplay}` : `al WhatsApp ${site.phoneDisplay}`;
+---
+
+<Base
+  title="Política de tratamiento de datos personales | Ottoke"
+  description="Cómo Ottoke Culture, en Medellín, trata tus datos personales y cómo puedes conocerlos, corregirlos o pedir que los borremos."
+  image="/og/norigae.jpg"
+>
+  <Header slot="header" />
+  <article class="policy wrap" aria-labelledby="titulo">
+    <h1 class="collection__label" id="titulo">Política de tratamiento de datos personales</h1>
+    <p class="collection__lead">Vigente desde el 3 de diciembre de 2026.</p>
+
+    <h2>Quién trata tus datos</h2>
+    <p>
+      {site.name}, colectivo de cultura coreana de Ivonne y Ana María en {site.city}, Colombia. Para cualquier tema de
+      datos escríbenos {contact}.
+    </p>
+
+    <h2>Qué datos tratamos y para qué</h2>
+    <ul>
+      <li>
+        Cuando nos escribes por WhatsApp, Instagram, TikTok o correo: tu nombre, tu número o usuario y lo que nos
+        cuentas. Los usamos para responderte, inscribirte a un evento, preparar y entregar tu pedido y confirmar tu pago.
+      </li>
+      <li>
+        Cuando llenas el formulario para recibir noticias de eventos: los datos que pide el formulario. Los usamos solo
+        para avisarte de próximos eventos por el canal que elegiste, hasta que nos pidas parar.
+      </li>
+      <li>
+        Cuando dejas una reseña: tu nombre, tu calificación, tu texto y, si quieres, qué compraste o a qué evento
+        fuiste. La revisamos y, si la publicamos, en la página salen solo el nombre como lo escribiste, la calificación,
+        el texto y el mes. No pedimos teléfono ni correo en la reseña.
+      </li>
+      <li>
+        En los eventos tomamos fotos. Publicamos fotos donde se te reconoce solo si estás de acuerdo; si no quieres
+        aparecer, dínoslo y la quitamos.
+      </li>
+    </ul>
+    <p>
+      No recibimos datos de tarjetas: el pago es por transferencia, Llaves, Nequi o en efectivo. Esta página no usa
+      cookies de publicidad ni herramientas de seguimiento. No vendemos ni regalamos tus datos.
+    </p>
+
+    <h2>Quién más los ve</h2>
+    <p>
+      Usamos servicios de otras empresas que guardan datos fuera de Colombia: WhatsApp e Instagram (Meta), los
+      formularios y hojas de Google, y Cloudflare, que aloja esta página y registra datos técnicos de la visita, como la
+      dirección IP, para protegerla de ataques. Cada una los trata también según su propia política.
+    </p>
+
+    <h2>Tus derechos</h2>
+    <p>Como titular de tus datos puedes, sin costo:</p>
+    <ul>
+      <li>conocer qué datos tuyos tenemos y para qué los usamos;</li>
+      <li>actualizarlos o corregirlos;</li>
+      <li>pedir la prueba de que nos diste permiso;</li>
+      <li>retirar ese permiso y pedir que los borremos, salvo que la ley nos obligue a guardarlos;</li>
+      <li>presentar una queja ante la Superintendencia de Industria y Comercio (SIC), después de escribirnos a nosotras.</li>
+    </ul>
+
+    <h2>Cómo pedirlo</h2>
+    <p>
+      Escríbenos {contact} con tu nombre, qué datos y qué quieres que hagamos. Si nos preguntas qué datos tenemos,
+      respondemos en máximo 10 días hábiles; si necesitamos más tiempo te avisamos, y serán como mucho 5 días hábiles
+      más. Si pides corregir, borrar o retirar tu permiso, respondemos en máximo 15 días hábiles, con un plazo extra de
+      hasta 8 días hábiles avisándote antes.
+    </p>
+    <p>
+      Para dejar de recibir noticias basta con escribirnos "no más mensajes" por el mismo canal. Puedes hablar con
+      nosotras directamente en <a href={whatsapp('Hola Ottoke, tengo una pregunta sobre mis datos.')}>WhatsApp</a>.
+    </p>
+
+    <h2>Menores de edad</h2>
+    <p>
+      Si eres menor de 18 años, tu mamá, papá o quien te cuide nos escribe por ti y nos da el permiso para tus datos.
+    </p>
+
+    <h2>Cambios</h2>
+    <p>Si cambiamos esta política, la nueva versión sale en esta página con su fecha.</p>
+  </article>
+</Base>
+
+<style>
+  .policy { max-width: 46rem; padding-bottom: var(--space-section); }
+  .policy h2 { margin-top: var(--space-6); margin-bottom: var(--space-3); }
+  .policy p + p,
+  .policy ul + p { margin-top: var(--space-3); }
+  .policy ul { padding-left: 1.2em; list-style: disc; }
+  .policy li + li { margin-top: var(--space-2); }
+  .policy a { text-decoration: underline; }
+</style>

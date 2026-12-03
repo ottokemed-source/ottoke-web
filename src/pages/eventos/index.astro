@@ -6,9 +6,7 @@ import { site, whatsapp } from '../../data/site.js';
 import { proximo, pasados } from '../../data/eventos.js';
 import { stage } from '../../scripts/eventos.js';
 
-// sin-fecha.astro renders this page as it is on a day with no event announced
-const { sinFecha = false } = Astro.props;
-const now = !sinFecha && proximo ? stage(proximo) : 'past';
+const now = proximo ? stage(proximo) : 'past';
 const evento = now === 'past' ? null : proximo;
 // open: sign-up; closed: the event still shows, sign-up gives way to "tell me about the next"
 const state = { open: undefined, closed: 'closed', past: 'waiting' }[now];
@@ -83,7 +81,6 @@ const jsonLd = evento && !evento.sample
 ---
 
 <Base
-  draft={sinFecha}
   title={`Eventos de cultura coreana en ${site.city} | Ottoke`}
   description={`Los eventos de Ottoke en ${site.city}: comida, historia y nuevas amistades alrededor de la cultura coreana. Fechas y cupos por WhatsApp.`}
   image="/og/eventos.jpg"

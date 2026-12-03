@@ -7,10 +7,9 @@ import '../styles/base.css';
 import '../styles/components.css';
 import Footer from '../components/Footer.astro';
 
-const { title, description, image, jsonLd = [], draft = false } = Astro.props;
-// false until the client approves publication (SEO-AI.md, point 35); a draft page
-// (home-2, eventos/sin-fecha) stays out of search after that too
-const published = false;
+const { title, description, image, jsonLd = [] } = Astro.props;
+// the clients approved publication (SEO-AI.md, point 35; Maks, 2026-12-03)
+const published = true;
 // Cloudflare Pages names the branch it builds: the draft preview (borrador) never gets indexed
 const preview = (process.env.CF_PAGES_BRANCH ?? 'main') !== 'main';
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -25,7 +24,7 @@ const safeJson = (data) => JSON.stringify(data).replace(/[<>&]/g, (c) => `\\u${c
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {(!published || draft || preview) && <meta name="robots" content="noindex, nofollow" />}
+    {(!published || preview) && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

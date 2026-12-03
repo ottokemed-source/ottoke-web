@@ -67,12 +67,9 @@ const groundPhone = await getImage({ src: groundFile, width: 1600, quality: 72 }
 // the dark texture under the film is soft, so 1600 px covers the section on any screen
 const filmGround = await getImage({ src: filmGroundFile, width: 1600, quality: 72 });
 
-// home-2.astro renders this page with v2: the same opening on a ground washed lighter.
-const { v2 = false } = Astro.props;
 ---
 
 <Base
-  draft={v2}
   title="Cultura coreana en Medellín: Corea, más cerca de ti | Ottoke"
   description="Cultura coreana en Medellín, Colombia. Un puente cultural entre Colombia y Corea del Sur."
   image="/og/norigae.jpg"
@@ -80,7 +77,7 @@ const { v2 = false } = Astro.props;
 >
   <Header slot="header" />
   <div class="home">
-    <section class:list={['hero', { 'hero--v2': v2 }]} aria-labelledby="hero-title" style={`--ground: url(${ground.src}); --ground-phone: url(${groundPhone.src})`}>
+    <section class="hero" aria-labelledby="hero-title" style={`--ground: url(${ground.src}); --ground-phone: url(${groundPhone.src})`}>
       <div class="left">
         <div class="mascot">
           <img src="/home/otto/10.webp" width="800" height="1000" alt="Otto, el oso de Ottoke, en versión de peluche." />
@@ -275,11 +272,6 @@ const { v2 = false } = Astro.props;
     opacity: 0.18;
   }
 
-  /* Version 2 of the opening: the same paint ground, washed halfway from light green to the
-     bone paper (the client's choice, Doc 2026-10-29: "entre verde ligero y blanco"). */
-  .hero--v2 { --wash: linear-gradient(rgb(244 241 232 / 0.5), rgb(244 241 232 / 0.5)); }
-  .hero.hero--v2 { background-image: var(--wash), linear-gradient(rgb(195 206 148 / 0.35), rgb(195 206 148 / 0.35)), var(--ground); }
-
   /* Phone and portrait screen, the same 900px at which the header folds: one column,
      sizes in hundredths of the width. The portrait sheet (title on green, the women in
      full, torn at the bottom), Otto under it, the button under Otto. */
@@ -294,7 +286,6 @@ const { v2 = false } = Astro.props;
       background-size: calc(240 * var(--u)) auto;
     }
     .hero { background-image: linear-gradient(rgb(195 206 148 / 0.35), rgb(195 206 148 / 0.35)), var(--ground-phone); }
-    .hero.hero--v2 { background-image: var(--wash), linear-gradient(rgb(195 206 148 / 0.35), rgb(195 206 148 / 0.35)), var(--ground-phone); }
     .copy { display: contents; }
     .print {
       position: static;

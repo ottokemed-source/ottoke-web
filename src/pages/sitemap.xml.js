@@ -14,6 +14,7 @@ export function GET({ site }) {
     '/eventos/',
     '/nosotras/',
     '/preguntas-frecuentes/',
+    '/politica-de-datos/',
   ];
   const urls = paths.map((path) => `<url><loc>${new URL(path, site).href}</loc><lastmod>${lastmod}</lastmod></url>`);
   return new Response(
