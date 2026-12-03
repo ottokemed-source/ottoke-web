@@ -14,6 +14,8 @@ const tienda = read(
     // the clients' Google Form for the list of people who want to hear about events; empty
     // until they make it, and then every "Avísame" leads there instead of to WhatsApp
     formulario: z.union([link, z.literal('')]).optional(),
+    // the clients' Google Form for reviews: empty, the homepage shows no "Deja tu reseña" button
+    resenas_formulario: z.union([link, z.literal('')]).optional(),
   }),
 );
 
@@ -32,6 +34,7 @@ export const site = {
   payment: tienda.pago,
   shipping: tienda.envio,
   signup: tienda.formulario || null,
+  reviews: tienda.resenas_formulario || null,
 };
 
 export const whatsapp = (message) => `https://wa.me/${site.phone.slice(1)}?text=${encodeURIComponent(message)}`;

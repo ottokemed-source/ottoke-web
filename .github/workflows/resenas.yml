@@ -1,0 +1,54 @@
+# Once a day and from the "Traer reseñas" button in Pages CMS: brings the new answers of the
+# reviews form (tools/importar_resenas.py) to the draft, switched off. The clients switch on
+# the ones they want and publish. GitHub runs the schedule and the button only from the copy
+# of this file on main.
+name: Traer reseñas
+
+on:
+  schedule:
+    - cron: '0 12 * * *' # 7:00 in Medellín
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: Pages CMS payload as JSON
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resenas
+  cancel-in-progress: false
+
+jobs:
+  resenas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: borrador
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Traer reseñas
+        env:
+          RESENAS_URL: ${{ secrets.RESENAS_URL }}
+          RESENAS_CLAVE: ${{ secrets.RESENAS_CLAVE }}
+        run: python tools/importar_resenas.py
+      - name: Guardar reseñas
+        run: |
+          if [ -n "$(git status --porcelain src/content/resenas)" ]; then
+            git config user.name "ottoke-bot"
+            git config user.email "ottoke-bot@users.noreply.github.com"
+            git add src/content/resenas
+            git commit -m "Traer reseñas nuevas"
+            # a client may save again while this runs: take her commit first, then push
+            for attempt in 1 2 3; do
+              if git pull --rebase origin borrador && git push origin borrador; then exit 0; fi
+              git rebase --abort 2>/dev/null || true
+              sleep 10
+            done
+            exit 1
+          fi
