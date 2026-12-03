@@ -9,7 +9,9 @@ the key. Each valid new row becomes src/content/resenas/<id>.json with "visible"
 nothing reaches the page until a client switches it on. A file that exists is never touched.
     python tools/importar_resenas.py --check   runs the self-check, no network.
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import sys
@@ -48,8 +50,9 @@ def review(fila):
     if data["estrellas"] is None:
         return None, "stars outside 1-5"
     for field, (low, high) in LIMITS.items():
-        text = str(fila.get(field) or "").strip()
-        if not low <= len(text) <= high:
+        # the page counts as JavaScript does: UTF-16 units, BOM and spaces trimmed
+        text = str(fila.get(field) or "").strip().strip("﻿").strip()
+        if not low <= len(text.encode("utf-16-le")) // 2 <= high:
             return None, f"{field} length outside {low}-{high}"
         data[field] = text
     marca = str(fila.get("marca") or "").strip()
@@ -64,11 +67,15 @@ def review(fila):
     return hashlib.sha1((marca + data["texto"]).encode("utf-8")).hexdigest()[:12], out
 
 
+class Refused(ValueError):
+    """The sheet script said no, or sent no rows."""
+
+
 def importar(payload, folder):
     """Writes the new rows; returns the number of new files. Raises on a refusal."""
     if not isinstance(payload, dict) or "error" in payload or not isinstance(payload.get("filas"), list):
         reason = payload.get("error") if isinstance(payload, dict) else None
-        raise ValueError(f"the sheet script refused: {reason}" if reason else "the answer has no list of rows")
+        raise Refused(f"the sheet script refused: {reason}" if reason else "the answer has no list of rows")
     folder.mkdir(parents=True, exist_ok=True)
     new = 0
     for number, fila in enumerate(payload["filas"], start=2):  # row 1 of the sheet is the header
@@ -93,8 +100,8 @@ def run(env, get=fetch, folder=FOLDER):
     try:
         payload = get(url, clave)
         new = importar(payload, folder)
-    except ValueError as error:
-        print(f"::error::{error}. Nothing was written.")
+    except ValueError as error:  # urllib puts the URL with the key into its own messages
+        print(f"::error::{error if isinstance(error, Refused) else type(error).__name__}. Nothing was written.")
         return 1
     except OSError as error:  # network, timeout, HTTP error: the type only, the URL stays out
         print(f"::error::The sheet did not answer ({type(error).__name__}). Nothing was written.")
@@ -129,6 +136,13 @@ def check():
         assert len(list(folder.iterdir())) == 2
         saved = [json.loads(p.read_text(encoding="utf-8")) for p in folder.iterdir()]
         assert {"compro": "Taller de Seollal", "estrellas": 4}.items() <= next(s for s in saved if s.get("compro")).items()
+        # an emoji counts twice, as on the page: 999 letters and one emoji are too long
+        assert importar({"filas": [{**good, "texto": "x" * 999 + "😀"}]}, folder) == 0
+        # a bad URL never shows the key
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            assert run({"RESENAS_URL": "u", "RESENAS_CLAVE": "secreta"}, folder=folder) == 1
+        assert "secreta" not in log.getvalue()
         # an answer without rows is a failure, not "nothing new"
         assert run({"RESENAS_URL": "u", "RESENAS_CLAVE": "k"}, get=lambda *_: {"x": 1}, folder=folder) == 1
     print("check ok")

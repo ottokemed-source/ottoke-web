@@ -282,19 +282,20 @@ content:
 
   # --- Reseñas ---------------------------------------------------------------
   # tools/importar_resenas.py writes them from the reviews form; the clients only decide which
-  # ones show, so every field but "visible" is read-only and none can be created here
+  # ones show, so every field but "visible" is read-only; none is created or deleted here, since
+  # a deleted one would come back from the sheet the next morning (it stays off instead)
   - name: resenas
     label: Reseñas
     type: collection
     path: src/content/resenas
     format: json
-    operations: { create: false, rename: false }
+    operations: { create: false, rename: false, delete: false }
     view:
       primary: nombre
       fields: [nombre, estrellas, visible, fecha]
       sort: [fecha]
     fields:
-      - { name: visible, label: Mostrar en la página, description: 'Llega apagada. Léela y préndela si quieren mostrarla en la página de inicio; después, "Publicar en la página". Las tarjetas salen cuando hay 3 reseñas prendidas o más.', type: boolean, default: false }
+      - { name: visible, label: Mostrar en la página, description: 'Llega apagada. Léela y préndela si quieren mostrarla en la página de inicio; después, "Publicar en la página". Las tarjetas salen cuando hay 3 reseñas prendidas o más. Las que no quieran mostrar, déjenlas apagadas.', type: boolean, default: false }
       - { name: nombre, label: Nombre, type: string, readonly: true }
       - { name: estrellas, label: Estrellas, type: number, readonly: true }
       - { name: texto, label: Reseña, type: text, readonly: true }
